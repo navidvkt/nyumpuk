@@ -23,6 +23,8 @@
             <button type="submit" class="btn btn-primary btn-block">Kirim tautan atur ulang</button>
         </form>
 
+        <p class="hint">Belum menerima email? Hubungi admin untuk mengatur ulang kata sandi.</p>
+
         <p class="auth-alt">
             Ingat kata sandimu? <a href="{{ route('login') }}">Kembali ke halaman masuk</a>
         </p>
