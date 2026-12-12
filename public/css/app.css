@@ -50,6 +50,11 @@
   --shadow-sm: 0 2px 8px rgba(36, 31, 82, .06);
   --shadow: 0 12px 32px rgba(36, 31, 82, .10);
 
+  /* Skala z-index tetap supaya urutan lapisan konsisten. */
+  --z-nav: 40;
+  --z-modal: 90;
+  --z-toast: 100;
+
   --sidebar-w: 264px;
   --font: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
   --font-display: 'Baloo 2', 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -70,8 +75,9 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.2; text-wrap: balance; }
 h1, h2, h3, h4, p { margin: 0; }
-h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.2; }
+p { text-wrap: pretty; }
 a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -205,6 +211,8 @@ svg { display: block; }
   background: var(--surface); border-radius: var(--radius-lg);
   padding: 22px 24px; box-shadow: var(--shadow-sm);
   display: grid; gap: 6px;
+  /* Jaga isi kartu tetap di atas saat kartu dipaksa sama tinggi. */
+  align-content: start;
 }
 .card-accent { background: linear-gradient(135deg, #fff 60%, var(--primary-wash)); }
 .card-title { font-size: 18px; margin-bottom: 4px; }
@@ -225,7 +233,7 @@ svg { display: block; }
   display: grid; place-items: center; width: 46px; height: 46px; flex: none;
   border-radius: 14px; background: var(--primary-wash); color: var(--primary);
 }
-.stat-value { display: block; font-family: var(--font-display); font-size: 26px; font-weight: 800; line-height: 1.1; }
+.stat-value { display: block; font-family: var(--font-display); font-size: 26px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .stat-label { display: block; font-size: 13px; color: var(--muted); }
 .stat-hint { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
 
@@ -281,7 +289,8 @@ svg { display: block; }
 .search-box { position: relative; flex: 1 1 260px; }
 .search-box .icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); width: 18px; height: 18px; }
 .search-box .input { padding-left: 42px; }
-.toolbar .select { flex: 0 0 auto; min-width: 180px; }
+/* Di toolbar, dropdown mengikuti lebar isinya (tidak melebar penuh). */
+.toolbar .select { flex: 0 0 auto; width: auto; min-width: 180px; }
 
 /* ---------- 9. Kanban ---------- */
 .kanban { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
@@ -346,7 +355,7 @@ svg { display: block; }
 .student-main, .user-cell { display: flex; align-items: center; gap: 12px; flex: 1 1 240px; }
 .student-main strong, .user-cell strong { display: block; font-size: 15px; }
 .student-main .muted, .user-cell .muted { font-size: 13px; }
-.student-metrics { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--ink-soft); }
+.student-metrics { display: grid; grid-template-columns: repeat(4, minmax(72px, auto)); gap: 4px 16px; font-size: 13px; color: var(--ink-soft); }
 .student-metrics span { display: inline-flex; align-items: center; gap: 5px; }
 .student-metrics .icon { width: 16px; height: 16px; color: var(--primary); }
 .student-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
@@ -369,6 +378,7 @@ svg { display: block; }
 .alert-block ul { margin: 6px 0 8px; }
 .alert-list { margin: 6px 0 0; padding-left: 18px; }
 .alert-list li + li { margin-top: 3px; }
+.alert code { white-space: nowrap; }
 
 .callout { display: flex; gap: 14px; align-items: flex-start; padding: 18px 22px; border-radius: var(--radius); font-size: 14px; }
 .callout .icon { margin-top: 2px; flex: none; }
@@ -439,7 +449,7 @@ svg { display: block; }
   background: var(--rose); color: #fff; font-size: 11px; font-weight: 700;
 }
 .notif-panel {
-  position: absolute; top: calc(100% + 10px); right: 0; z-index: 40;
+  position: absolute; top: calc(100% + 10px); right: 0; z-index: var(--z-nav);
   width: 340px; max-width: 90vw; background: #fff; border-radius: var(--radius);
   box-shadow: var(--shadow); overflow: hidden;
 }
@@ -454,7 +464,7 @@ svg { display: block; }
 .notif-empty { padding: 22px 16px; text-align: center; color: var(--muted); font-size: 14px; }
 
 .toast {
-  position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 100;
+  position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: var(--z-toast);
   display: flex; align-items: center; gap: 10px;
   padding: 13px 16px; border-radius: var(--radius-pill);
   background: var(--ink); color: #fff; font-weight: 600; box-shadow: var(--shadow);
@@ -466,7 +476,7 @@ svg { display: block; }
 
 /* ---------- 17. Modal ---------- */
 .modal-backdrop {
-  position: fixed; inset: 0; z-index: 90;
+  position: fixed; inset: 0; z-index: var(--z-modal);
   display: grid; place-items: center; padding: 20px;
   background: rgba(36, 31, 82, .45); backdrop-filter: blur(2px);
 }
@@ -518,18 +528,25 @@ code { background: rgba(36, 31, 82, .08); padding: 1px 6px; border-radius: 6px; 
     flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px;
     padding: 14px 16px;
   }
-  .sidebar .brand { padding: 0; margin-right: auto; }
+  /* Sembunyikan brand di panel ungu agar tidak dobel dengan brand di topbar. */
+  .sidebar .brand { display: none; }
   .brand-tag { display: none; }
   .nav-list { display: flex; flex-wrap: wrap; margin: 0; width: 100%; }
   .nav-item { width: auto; }
-  .sidebar-foot { margin: 0; padding: 0; width: 100%; display: flex; align-items: center; justify-content: space-between; }
+  .sidebar-foot { margin: 0; padding: 0; width: 100%; display: flex; align-items: center; justify-content: flex-start; }
+  /* Tombol Keluar di topbar sudah ada, jadi yang di sidebar disembunyikan. */
+  .sidebar-foot form { display: none; }
   .role-pill { margin: 0; }
   .main { padding: 0 16px 40px; }
   .topbar-brand { display: flex; }
   .topbar { min-height: 64px; }
   .user-chip-name { display: none; }
 
-  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .toolbar .select { width: 100%; }
+  .student-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .student-actions { margin-left: 0; width: 100%; justify-content: flex-start; }
   .kanban { grid-template-columns: 1fr; }
   .guest-shell { grid-template-columns: 1fr; }
   .guest-hero { border-radius: 0; padding: 36px 28px; }
