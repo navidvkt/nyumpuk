@@ -36,3 +36,8 @@ Thumbs.db
 /boost.json
 /.mcp.json
 /opencode.json
+
+.vercel
+.env*
+
+.env.local
