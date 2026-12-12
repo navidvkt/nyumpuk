@@ -1,161 +1,114 @@
 # Panduan Deploy Nyumpuk
 
-Panduan langkah demi langkah untuk menaruh Nyumpuk online secara **gratis dan tanpa kartu kredit**.
-Database memakai **Supabase (PostgreSQL)**. Aplikasinya ditaruh di **web host PHP** (pilih salah satu di Bagian 3).
+Panduan memasang **Nyumpuk** ke **Vercel** (runtime komunitas `vercel-php`) dengan
+basis data di **Supabase (PostgreSQL)**. Keduanya **gratis dan tanpa kartu kredit**.
 
-> **Ringkasnya:** Vercel tidak dipakai (tidak mendukung PHP/Laravel). Supabase dipakai sebagai **database saja**.
+> Catatan: paket gratis Vercel **Hobby** hanya untuk **personal / non-komersial**.
+> Cocok untuk tugas kuliah; jangan untuk situs komersial.
 
----
-
-## Bagian 1 — Siapkan database Supabase (gratis, tanpa kartu)
-
-1. Buka **https://supabase.com** lalu **Sign up** (bisa pakai akun GitHub). Tidak perlu kartu kredit.
-2. **New project**:
-   - **Name**: `nyumpuk`
-   - **Database Password**: buat password kuat → **SIMPAN baik-baik** (dibutuhkan nanti).
-   - **Region**: pilih **Southeast Asia (Singapore)** agar dekat dengan pengguna & host.
-3. Setelah proyek jadi, buka **Project Settings → Database → Connection String**.
-4. Pilih tab **Session pooler** (bukan "Direct connection", karena direct sering tanpa IPv4).
-   Contoh bentuknya:
-   ```
-   postgresql://postgres.abcdwxyz:PASSWORD@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres
-   ```
-5. Dari string itu, catat nilai berikut untuk Bagian 2:
-
-   | Nilai | Contoh |
-   |-------|--------|
-   | `DB_HOST` | `aws-0-ap-southeast-1.pooler.supabase.com` |
-   | `DB_PORT` | `5432` |
-   | `DB_DATABASE` | `postgres` |
-   | `DB_USERNAME` | `postgres.abcdwxyz` |
-   | `DB_PASSWORD` | password yang kamu buat tadi |
-
-> Catatan: proyek gratis Supabase **di-pause bila 1 minggu tidak ada aktivitas**. Kalau nanti app dibuka lagi setelah lama, buka dashboard Supabase dan klik **Restore**.
+Hasil akhir: **https://nyumpuk.vercel.app**
 
 ---
 
-## Bagian 2 — Siapkan file produksi & kirim tabel ke Supabase
+## Mengapa perlu Supabase (dan region sama)
 
-Di komputermu (folder proyek):
-
-1. Salin template:
-   ```bash
-   cp .env.production.example .env.production
-   ```
-2. Buka `.env.production` dan isi:
-   - `DB_HOST`, `DB_USERNAME`, `DB_PASSWORD` sesuai catatan Bagian 1.
-   - `APP_URL` = alamat website nanti (isi setelah tahu alamatnya).
-3. Buat kunci aplikasi sekali:
-   ```bash
-   php artisan key:generate --show
-   ```
-   Salin hasilnya ke baris `APP_KEY=` di `.env.production`.
-4. Buat semua tabel + data contoh di Supabase:
-   ```bash
-   php artisan migrate --seed --env=production
-   ```
-
-> `.env.production` **tidak** ikut ke GitHub (aman, sudah masuk `.gitignore`).
+Vercel bersifat *serverless*: sistem berkasnya sementara, dan fungsinya punya batas waktu.
+Karena itu:
+- **Basis data** ditaruh di Supabase PostgreSQL (bukan SQLite).
+- **Sesi, cache, dan tampilan terkompilasi** memakai database atau folder `/tmp`.
+- **Penting:** fungsi Vercel harus dijalankan di **region yang sama/dekat** dengan
+  database. Bila tidak, setiap query bisa lambat (~0,6 detik) sehingga halaman
+  terasa sangat lambat. Supabase ada di **Singapore**, jadi kita set fungsi ke
+  **`sin1`** (lihat `vercel.json` → `"regions": ["sin1"]`).
 
 ---
 
-## Bagian 3 — Taruh aplikasi di web host (pilih satu)
+## Berkas deploy di repositori
 
-Semua opsi men-deploy **dari GitHub**, jadi lebih dulu **push kode ke GitHub**:
-
-```bash
-git add .
-git commit -m "Siap deploy"
-git branch -M main
-git remote add origin https://github.com/USERNAME/nyumpuk.git   # ganti USERNAME
-git push -u origin main
-```
-
-### Opsi A — Abasthan (paling mudah, tanpa kartu) — REKOMENDASI
-1. Buka **https://abasthan.com**, **Sign in with GitHub**.
-2. **New app → PHP**, pilih repo `nyumpuk`, PHP **8.3**.
-3. Isi:
-   - **Build command**: `composer install --no-dev --optimize-autoloader`
-   - **Public directory / root**: `public`
-4. Tambahkan **Environment Variables** (lihat Bagian 4).
-5. **Deploy**. Kamu dapat alamat seperti `https://nyumpuk.abasthan.app`.
-6. Setelah punya alamat, perbarui `APP_URL` di variabel host **dan** di `.env.production`.
-
-> Free plan tidur setelah ±90 menit tanpa kunjungan; kunjungan pertama butuh beberapa detik untuk bangun.
-
-### Opsi B — Render (Docker, tanpa kartu untuk tier gratis)
-1. Buka **https://render.com**, sign up dengan GitHub.
-2. **New → Web Service**, hubungkan repo `nyumpuk`.
-3. **Language/Runtime**: **Docker**. **Instance type**: **Free**.
-4. Tambahkan **Environment Variables** (Bagian 4). Jangan pakai Postgres Render (pakai Supabase).
-5. Deploy. Alamat seperti `https://nyumpuk.onrender.com`.
-
-> Render menyiapkan host Laravel lewat **Dockerfile**. Kalau memilih opsi ini, minta saya buatkan `Dockerfile`-nya.
-> Catatan: Render kadang meminta verifikasi kartu saat membuat web service.
-
-### Opsi C — Alwaysdata (PHP + SSH, tanpa kartu)
-1. Daftar di **https://www.alwaysdata.com** (free plan).
-2. **Web → Sites → Add a site**: pilih tipe **PHP 8**, arahkan **root** ke folder `public`.
-3. Masuk lewat SSH/SFTP, unggah kode proyek (bisa pakai `git clone`).
-4. Jalankan:
-   ```bash
-   composer install --no-dev --optimize-autoloader
-   php artisan migrate --seed
-   ```
-5. Buat file `.env` di server (isi sama seperti `.env.production`).
+| Berkas | Fungsi |
+| --- | --- |
+| `api/index.php` | Titik masuk serverless; meneruskan ke `public/index.php`. |
+| `vercel.json` | Runtime PHP, rute statis, region `sin1`, dan variabel non-rahasia (cache `/tmp`). |
+| `.vercelignore` | Berkas yang tidak diunggah (vendor, `.env`, dokumen). |
+| `bootstrap/app.php` | `trustProxies(at: '*')` — agar HTTPS/host benar di balik proxy Vercel. |
 
 ---
 
-## Bagian 4 — Environment Variables di host
+## Langkah 1 — Siapkan Supabase
 
-Tempel daftar ini di dashboard host (nilai mengikuti `.env.production` milikmu):
+1. Buat proyek di <https://supabase.com> (gratis, tanpa kartu).
+2. Dari **Project Settings → Database → Connection string → Session/Transaction pooler**, catat:
+   - `DB_HOST` = `aws-0-<region>.pooler.supabase.com`
+   - `DB_PORT` = `6543` (transaction pooler — cocok untuk serverless; lebih cepat dari 5432)
+   - `DB_DATABASE` = `postgres`
+   - `DB_USERNAME` = `postgres.<project-ref>`
+   - `DB_PASSWORD` = kata sandi database
+   - `DB_SSLMODE` = `require`
+
+## Langkah 2 — Impor ke Vercel
+
+1. Masuk <https://vercel.com> (gratis, tanpa kartu) → **Add New → Project**.
+2. Impor repo GitHub **`navidvkt/nyumpuk`**. Vercel membaca `vercel.json`. Framework: **Other**.
+
+## Langkah 3 — Environment Variables (Project Settings)
+
+Isi untuk **Production** (nilai rahasia — jangan masukkan ke `vercel.json`):
 
 ```
-APP_NAME=Nyumpuk
-APP_ENV=production
-APP_DEBUG=false
-APP_KEY=base64:... (hasil key:generate)
-APP_URL=https://alamat-website-kamu
-APP_LOCALE=id
+APP_KEY=base64:...           # dari: php artisan key:generate --show
+APP_URL=https://<proyek>.vercel.app
 
 DB_CONNECTION=pgsql
-DB_HOST=...supabase.com
-DB_PORT=5432
+DB_HOST=aws-0-<region>.pooler.supabase.com
+DB_PORT=6543
 DB_DATABASE=postgres
-DB_USERNAME=postgres.xxxx
-DB_PASSWORD=....
+DB_USERNAME=postgres.<project-ref>
+DB_PASSWORD=<password-database>
 DB_SSLMODE=require
-
-SESSION_DRIVER=database
-CACHE_STORE=database
-QUEUE_CONNECTION=database
-
-GEMINI_API_KEY=
-GEMINI_MODEL=gemini-2.5-flash
 ```
 
----
+Variabel lain (`APP_ENV`, `SESSION_DRIVER=database`, `CACHE_STORE=database`, region,
+path cache `/tmp`, `trustProxies`) **sudah otomatis** dari `vercel.json` / kode.
 
-## Bagian 5 — Daftar cek setelah online
+## Langkah 4 — Migrasi basis data
 
-- [ ] Buka `APP_URL` → muncul halaman **Login**.
-- [ ] Login `dosen@nyumpuk.test` / `password` berhasil.
-- [ ] Buka `/tugas`, coba **seret kartu** antar kolom.
-- [ ] Buka `/ai-advisor` → tekan **Buat rekomendasi** (jalan walau tanpa API key).
-- [ ] Kalau ada error 500: pastikan `APP_KEY` terisi dan kredensial DB benar.
+Vercel tidak menyediakan shell. Jalankan migrasi **dari komputer** dengan `.env.production`
+yang menunjuk ke Supabase:
 
----
+```bash
+php artisan migrate --seed --env=production --force
+```
 
-## Troubleshooting
+## Langkah 5 — Deploy
 
-| Gejala | Penyebab & solusi |
-|--------|-------------------|
-| Halaman lambat saat pertama dibuka | Host gratis "tidur". Buka sekali untuk membangunkan sebelum demo. |
-| Error 500 setelah deploy | `APP_KEY` kosong, atau kredensial `DB_*` salah. Cek log host. |
-| `could not find driver` | Ekstensi `pdo_pgsql` belum aktif di host. Aktifkan / pilih runtime PHP yang mendukung. |
-| Data hilang / "relation does not exist" | Migrasi belum dijalankan ke Supabase → jalankan `php artisan migrate --seed --env=production`. |
-| Supabase "paused" | Proyek gratis pause setelah 1 minggu idle → Restore dari dashboard Supabase. |
+Tekan **Deploy** di Vercel (atau `vercel --prod`). Setiap `git push` ke `main` akan
+otomatis men-deploy ulang.
 
 ---
 
-*Lihat juga `explanation.md` (penjelasan struktur kode) dan `planning.md` (latar belakang produk).*
+## Hal yang perlu diperhatikan
+
+- **Cold start.** Permintaan pertama setelah lama menganggur bisa lambat beberapa detik.
+- **Region wajib sama.** Bila database pindah region, ubah `"regions"` di `vercel.json`
+  agar tetap dekat (mis. `["sin1"]` untuk Singapore).
+- **Batas unggahan ±4,5 MB** per permintaan (batas fungsi serverless). Nyumpuk tidak
+  memakai unggah berkas, jadi aman.
+- **Runtime.** `vercel-php@0.9.0` memakai PHP 8.5. Bila ada kendala, turunkan ke
+  `vercel-php@0.8.0` (PHP 8.4) di `vercel.json`.
+- **Sesi di database.** `SESSION_DRIVER=database` aman karena disk Vercel tidak permanen.
+
+---
+
+## Akun demo (setelah `migrate --seed`)
+
+Sandi semua: `password`.
+
+| Peran | Email |
+|-------|-------|
+| Admin | `admin@nyumpuk.test` |
+| Dosen | `dosen@nyumpuk.test`, `dosen2@nyumpuk.test` |
+| Mahasiswa | `andi@nyumpuk.test` (berisiko), `bella@nyumpuk.test`, … |
+
+---
+
+*Lihat juga `explanation.md` (struktur & penjelasan kode) dan `planning.md` (latar belakang produk).*
