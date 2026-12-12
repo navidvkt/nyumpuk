@@ -1,0 +1,17 @@
+# Berkas yang TIDAK diunggah ke Vercel.
+# Runtime akan menjalankan composer install sendiri, jadi vendor tak perlu diunggah.
+
+/vendor
+/node_modules
+
+# Rahasia & berkas lokal
+.env
+.env.*
+!.env.example
+!.env.production.example
+.phpunit.result.cache
+database/database.sqlite
+
+# Dokumen & pengujian (tidak dipakai saat runtime)
+/agents-docs
+/tests
