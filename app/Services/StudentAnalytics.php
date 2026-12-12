@@ -17,12 +17,28 @@ use Illuminate\Support\Carbon;
  *  - Detail mahasiswa           (Dosen\StudentDetail)
  *  - Penasihat AI               (AiAdvisorService)
  *
- * Karena logikanya di satu tempat, angka di semua halaman pasti konsisten.
+ * PENTING (performa): tiap method "memoized" — hasil per mahasiswa disimpan
+ * di memori selama satu permintaan. Jadi memanggil taskSummary()/weeklyMinutes()
+ * berkali-kali untuk mahasiswa yang sama hanya menembak database SEKALI.
+ * Ini krusial di lingkungan serverless (Vercel) yang sensitif pada jumlah query.
  */
 class StudentAnalytics
 {
     /** Target jam belajar per minggu, dipakai untuk menilai konsistensi. */
     public const WEEKLY_TARGET_HOURS = 7;
+
+    /** Cache internal (per mahasiswa) selama satu permintaan. */
+    private array $summaryCache = [];
+
+    private array $weeklyCache = [];
+
+    private array $previousCache = [];
+
+    private array $streakCache = [];
+
+    private array $dailyCache = [];
+
+    private array $riskCache = [];
 
     /**
      * Jendela 7 hari "berjalan": mulai 6 hari lalu s/d hari ini.
@@ -37,7 +53,7 @@ class StudentAnalytics
     /** Total menit belajar dalam 7 hari terakhir. */
     public function weeklyMinutes(User $student): int
     {
-        return (int) $student->studyLogs()
+        return $this->weeklyCache[$student->id] ??= (int) $student->studyLogs()
             ->studiedBetween($this->weekStart(), now()->endOfDay())
             ->sum('minutes');
     }
@@ -45,20 +61,28 @@ class StudentAnalytics
     /** Total menit belajar pada 7 hari sebelumnya (untuk melihat tren). */
     public function previousWeeklyMinutes(User $student): int
     {
+        if (isset($this->previousCache[$student->id])) {
+            return $this->previousCache[$student->id];
+        }
+
         $start = $this->weekStart()->copy()->subDays(7);
         $end = $this->weekStart()->copy()->subSecond();
 
-        return (int) $student->studyLogs()
+        return $this->previousCache[$student->id] = (int) $student->studyLogs()
             ->studiedBetween($start, $end)
             ->sum('minutes');
     }
 
     /**
      * Jam belajar per hari untuk N hari terakhir.
-     * Hasil: [['label' => 'Sen', 'hours' => 1.5], ...] — dipakai untuk grafik garis.
+     * Hasil: [['label' => 'Sen', 'hours' => 1.5], ...]
      */
     public function dailyHours(User $student, int $days = 7): array
     {
+        if (isset($this->dailyCache[$student->id][$days])) {
+            return $this->dailyCache[$student->id][$days];
+        }
+
         $dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
         // Ambil total menit per tanggal (dikelompokkan).
@@ -77,7 +101,7 @@ class StudentAnalytics
             ];
         }
 
-        return $series;
+        return $this->dailyCache[$student->id][$days] = $series;
     }
 
     /**
@@ -86,6 +110,10 @@ class StudentAnalytics
      */
     public function streak(User $student): int
     {
+        if (isset($this->streakCache[$student->id])) {
+            return $this->streakCache[$student->id];
+        }
+
         $dateStrings = $student->studyLogs()
             ->where('studied_at', '>=', now()->subDays(60)->toDateString())
             ->get(['studied_at'])
@@ -108,7 +136,7 @@ class StudentAnalytics
             }
         }
 
-        return $streak;
+        return $this->streakCache[$student->id] = $streak;
     }
 
     /**
@@ -118,12 +146,16 @@ class StudentAnalytics
      */
     public function taskSummary(User $student): array
     {
+        if (isset($this->summaryCache[$student->id])) {
+            return $this->summaryCache[$student->id];
+        }
+
         $counts = $student->tasks()
             ->selectRaw('status, COUNT(*) as total')
             ->groupBy('status')
             ->pluck('total', 'status');
 
-        return [
+        return $this->summaryCache[$student->id] = [
             'total' => (int) $counts->sum(),
             'todo' => (int) ($counts[Task::STATUS_TODO] ?? 0),
             'in_progress' => (int) ($counts[Task::STATUS_IN_PROGRESS] ?? 0),
@@ -140,6 +172,10 @@ class StudentAnalytics
      */
     public function risk(User $student): array
     {
+        if (isset($this->riskCache[$student->id])) {
+            return $this->riskCache[$student->id];
+        }
+
         $summary = $this->taskSummary($student);
         $weekly = $this->weeklyMinutes($student);
         $previous = $this->previousWeeklyMinutes($student);
@@ -182,7 +218,7 @@ class StudentAnalytics
             default => 'aman',
         };
 
-        return [
+        return $this->riskCache[$student->id] = [
             'level' => $level,
             'reasons' => $reasons,
             'weekly_minutes' => $weekly,
