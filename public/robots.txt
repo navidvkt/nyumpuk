@@ -1,2 +1,7 @@
 User-agent: *
-Disallow:
+Allow: /login
+Allow: /register
+Allow: /lupa-kata-sandi
+Disallow: /
+
+Sitemap: https://nyumpuk.bynavid.my.id/sitemap.xml

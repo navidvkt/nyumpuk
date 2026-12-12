@@ -64,7 +64,8 @@
                         Reset sandi
                     </button>
                     <button type="button" class="btn btn-sm {{ $user->is_active ? 'danger' : '' }}"
-                            wire:click="toggleActive({{ $user->id }})">
+                            wire:click="toggleActive({{ $user->id }})"
+                            wire:confirm="{{ $user->is_active ? 'Nonaktifkan' : 'Aktifkan' }} akun {{ $user->name }}?">
                         {{ $user->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
                     </button>
                 </div>
@@ -80,20 +81,20 @@
             <form wire:submit="createUser">
                 <div class="modal-body">
                     <div class="field">
-                        <label class="label">Nama lengkap</label>
-                        <input class="input" type="text" wire:model="name" autofocus>
+                        <label class="label" for="user-name">Nama lengkap</label>
+                        <input id="user-name" class="input" type="text" wire:model="name" autofocus>
                         @error('name') <span class="error-text">{{ $message }}</span> @enderror
                     </div>
 
                     <div class="field">
-                        <label class="label">Email</label>
-                        <input class="input" type="email" wire:model="email">
+                        <label class="label" for="user-email">Email</label>
+                        <input id="user-email" class="input" type="email" wire:model="email">
                         @error('email') <span class="error-text">{{ $message }}</span> @enderror
                     </div>
 
                     <div class="field">
-                        <label class="label">Peran</label>
-                        <select class="select" wire:model="role">
+                        <label class="label" for="user-role">Peran</label>
+                        <select id="user-role" class="select" wire:model="role">
                             <option value="dosen">Dosen</option>
                             <option value="admin">Admin</option>
                         </select>
@@ -101,8 +102,8 @@
                     </div>
 
                     <div class="field">
-                        <label class="label">Kata sandi awal</label>
-                        <input class="input" type="text" wire:model="password">
+                        <label class="label" for="user-password">Kata sandi awal</label>
+                        <input id="user-password" class="input" type="text" wire:model="password">
                         @error('password') <span class="error-text">{{ $message }}</span> @enderror
                     </div>
                 </div>
@@ -110,7 +111,9 @@
                 <div class="modal-foot">
                     <span class="spacer"></span>
                     <button type="button" class="btn btn-ghost" wire:click="$set('showCreateModal', false)">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <button type="submit" class="btn btn-primary" wire:loading.attr="disabled">
+                        <span wire:loading.remove>Simpan</span><span wire:loading>Menyimpan…</span>
+                    </button>
                 </div>
             </form>
         </x-modal>
@@ -122,8 +125,8 @@
             <form wire:submit="saveMentor">
                 <div class="modal-body">
                     <div class="field">
-                        <label class="label">Pilih dosen wali</label>
-                        <select class="select" wire:model="mentorDosenId">
+                        <label class="label" for="mentor-dosen">Pilih dosen wali</label>
+                        <select id="mentor-dosen" class="select" wire:model="mentorDosenId">
                             <option value="">Pilih dosen</option>
                             @foreach ($dosenList as $dosen)
                                 <option value="{{ $dosen->id }}">{{ $dosen->name }}</option>
@@ -136,7 +139,9 @@
                 <div class="modal-foot">
                     <span class="spacer"></span>
                     <button type="button" class="btn btn-ghost" wire:click="$set('showMentorModal', false)">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <button type="submit" class="btn btn-primary" wire:loading.attr="disabled">
+                        <span wire:loading.remove>Simpan</span><span wire:loading>Menyimpan…</span>
+                    </button>
                 </div>
             </form>
         </x-modal>

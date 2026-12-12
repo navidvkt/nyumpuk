@@ -41,20 +41,41 @@
 
             <div class="field">
                 <label class="label" for="current_password">Kata sandi saat ini</label>
-                <input id="current_password" class="input" type="password" wire:model="current_password">
+                <div class="input-wrap">
+                    <input id="current_password" class="input" type="password" wire:model="current_password">
+                    <button type="button" class="pw-toggle" data-password-toggle="#current_password"
+                            aria-label="Tampilkan kata sandi" aria-pressed="false">
+                        <x-app-icon name="eye" class="icon-on" />
+                        <x-app-icon name="eye-off" class="icon-off" />
+                    </button>
+                </div>
                 @error('current_password') <span class="error-text">{{ $message }}</span> @enderror
             </div>
 
             <div class="field">
                 <label class="label" for="new_password">Kata sandi baru</label>
-                <input id="new_password" class="input" type="password" wire:model="new_password">
+                <div class="input-wrap">
+                    <input id="new_password" class="input" type="password" wire:model="new_password">
+                    <button type="button" class="pw-toggle" data-password-toggle="#new_password"
+                            aria-label="Tampilkan kata sandi" aria-pressed="false">
+                        <x-app-icon name="eye" class="icon-on" />
+                        <x-app-icon name="eye-off" class="icon-off" />
+                    </button>
+                </div>
                 <span class="hint">Minimal 8 karakter.</span>
                 @error('new_password') <span class="error-text">{{ $message }}</span> @enderror
             </div>
 
             <div class="field">
                 <label class="label" for="new_password_confirmation">Ulangi kata sandi baru</label>
-                <input id="new_password_confirmation" class="input" type="password" wire:model="new_password_confirmation">
+                <div class="input-wrap">
+                    <input id="new_password_confirmation" class="input" type="password" wire:model="new_password_confirmation">
+                    <button type="button" class="pw-toggle" data-password-toggle="#new_password_confirmation"
+                            aria-label="Tampilkan kata sandi" aria-pressed="false">
+                        <x-app-icon name="eye" class="icon-on" />
+                        <x-app-icon name="eye-off" class="icon-off" />
+                    </button>
+                </div>
             </div>
 
             <button type="submit" class="btn btn-primary" wire:loading.attr="disabled">

@@ -67,7 +67,7 @@ class StudentDetail extends Component
             'type' => 'info',
             'title' => 'Pesan baru dari '.auth()->user()->name,
             'body' => $validated['subject'],
-            'link' => route('pesan'),
+            'link' => route('student.messages'),
         ]);
 
         $this->closeModal();

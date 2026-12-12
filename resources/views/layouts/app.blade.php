@@ -6,6 +6,19 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'Nyumpuk' }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('nyumpuk-logo.svg') }}">
+    <link rel="canonical" href="{{ url()->current() }}">
+
+    {{-- Metadata untuk mesin pencari dan saat tautan dibagikan. --}}
+    <meta name="description" content="Nyumpuk membantu mengelola tugas, mencatat waktu belajar, dan memberi saran prioritas belajar bersama dosen wali.">
+    <meta name="theme-color" content="#5b4ce0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Nyumpuk">
+    <meta property="og:title" content="{{ $title ?? 'Nyumpuk' }}">
+    <meta property="og:description" content="Kelola tugas, catat waktu belajar, dan dapatkan saran prioritas dari AI.">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ asset('nyumpuk-logo.svg') }}">
+    <meta name="twitter:card" content="summary">
 
     {{-- Font dari Google Fonts (satu-satunya koneksi internet saat memakai aplikasi). --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -107,10 +120,10 @@
 
         {{-- Pesan sukses/gagal dari proses biasa (redirect) --}}
         @if (session('success'))
-            <div class="alert alert-success">{{ session('success') }}</div>
+            <div class="alert alert-success" role="alert">{{ session('success') }}</div>
         @endif
         @if (session('error'))
-            <div class="alert alert-danger">{{ session('error') }}</div>
+            <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
         @endif
 
         <main class="page">
@@ -121,5 +134,8 @@
 
 {{-- Komponen toast global: menampilkan pesan singkat dari event 'notify'. --}}
 <livewire:shared.toast />
+
+{{-- Perilaku kecil: tombol lihat kata sandi, cegah klik ganda. --}}
+<script src="{{ asset('js/ui.js') }}" defer></script>
 </body>
 </html>

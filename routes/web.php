@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PasswordResetController;
 use App\Livewire\Admin\MasterData;
 use App\Livewire\Admin\UserManager;
 use App\Livewire\Dosen\Monitoring;
@@ -31,6 +32,12 @@ Route::middleware('guest')->group(function (): void {
 
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:6,1')->name('register.store');
+
+    // Lupa kata sandi: minta tautan, lalu buat kata sandi baru.
+    Route::get('/lupa-kata-sandi', [PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('/lupa-kata-sandi', [PasswordResetController::class, 'email'])->middleware('throttle:6,1')->name('password.email');
+    Route::get('/reset-kata-sandi/{token}', [PasswordResetController::class, 'reset'])->name('password.reset');
+    Route::post('/reset-kata-sandi', [PasswordResetController::class, 'update'])->middleware('throttle:6,1')->name('password.update');
 });
 
 // Logout (perlu login).

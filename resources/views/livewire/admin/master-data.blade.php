@@ -19,27 +19,29 @@
                 <h2 class="card-title">{{ $editingProgramId ? 'Ubah Program Studi' : 'Tambah Program Studi' }}</h2>
 
                 <div class="field">
-                    <label class="label">Kode</label>
-                    <input class="input" type="text" wire:model="programCode" placeholder="mis. IF">
+                    <label class="label" for="program-code">Kode</label>
+                    <input id="program-code" class="input" type="text" wire:model="programCode" placeholder="mis. IF">
                     @error('programCode') <span class="error-text">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="field">
-                    <label class="label">Nama</label>
-                    <input class="input" type="text" wire:model="programName" placeholder="mis. Teknik Informatika">
+                    <label class="label" for="program-name">Nama</label>
+                    <input id="program-name" class="input" type="text" wire:model="programName" placeholder="mis. Teknik Informatika">
                     @error('programName') <span class="error-text">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="field">
-                    <label class="label">Deskripsi (opsional)</label>
-                    <textarea class="textarea" rows="3" wire:model="programDescription"></textarea>
+                    <label class="label" for="program-desc">Deskripsi (opsional)</label>
+                    <textarea id="program-desc" class="textarea" rows="3" wire:model="programDescription"></textarea>
                 </div>
 
                 <div class="form-actions">
                     @if ($editingProgramId)
                         <button type="button" class="btn btn-ghost" wire:click="resetProgram">Batal</button>
                     @endif
-                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <button type="submit" class="btn btn-primary" wire:loading.attr="disabled">
+                        <span wire:loading.remove>Simpan</span><span wire:loading>Menyimpan…</span>
+                    </button>
                 </div>
             </form>
 
@@ -74,21 +76,21 @@
                 <h2 class="card-title">{{ $editingCourseId ? 'Ubah Mata Kuliah' : 'Tambah Mata Kuliah' }}</h2>
 
                 <div class="field">
-                    <label class="label">Kode</label>
-                    <input class="input" type="text" wire:model="courseCode" placeholder="mis. IF102">
+                    <label class="label" for="course-code">Kode</label>
+                    <input id="course-code" class="input" type="text" wire:model="courseCode" placeholder="mis. IF102">
                     @error('courseCode') <span class="error-text">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="field">
-                    <label class="label">Nama</label>
-                    <input class="input" type="text" wire:model="courseName" placeholder="mis. Basis Data">
+                    <label class="label" for="course-name">Nama</label>
+                    <input id="course-name" class="input" type="text" wire:model="courseName" placeholder="mis. Basis Data">
                     @error('courseName') <span class="error-text">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="field-row">
                     <div class="field">
-                        <label class="label">Program studi</label>
-                        <select class="select" wire:model="courseProgramId">
+                        <label class="label" for="course-program">Program studi</label>
+                        <select id="course-program" class="select" wire:model="courseProgramId">
                             <option value="">Umum</option>
                             @foreach ($programs as $program)
                                 <option value="{{ $program->id }}">{{ $program->name }}</option>
@@ -97,8 +99,8 @@
                     </div>
 
                     <div class="field">
-                        <label class="label">SKS</label>
-                        <input class="input" type="number" min="1" max="10" wire:model="courseCredits">
+                        <label class="label" for="course-credits">SKS</label>
+                        <input id="course-credits" class="input" type="number" min="1" max="10" wire:model="courseCredits">
                         @error('courseCredits') <span class="error-text">{{ $message }}</span> @enderror
                     </div>
                 </div>
@@ -107,7 +109,9 @@
                     @if ($editingCourseId)
                         <button type="button" class="btn btn-ghost" wire:click="resetCourse">Batal</button>
                     @endif
-                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <button type="submit" class="btn btn-primary" wire:loading.attr="disabled">
+                        <span wire:loading.remove>Simpan</span><span wire:loading>Menyimpan…</span>
+                    </button>
                 </div>
             </form>
 

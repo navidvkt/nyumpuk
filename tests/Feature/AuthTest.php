@@ -55,4 +55,24 @@ class AuthTest extends TestCase
 
         $this->assertGuest();
     }
+
+    public function test_halaman_lupa_kata_sandi_bisa_dibuka(): void
+    {
+        $this->get('/lupa-kata-sandi')->assertOk()->assertSee('Lupa kata sandi');
+    }
+
+    public function test_halaman_reset_kata_sandi_bisa_dibuka(): void
+    {
+        $this->get('/reset-kata-sandi/contoh-token?email=andi@nyumpuk.test')
+            ->assertOk()
+            ->assertSee('Atur ulang kata sandi');
+    }
+
+    public function test_halaman_login_punya_tombol_lihat_kata_sandi(): void
+    {
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('data-password-toggle', false)
+            ->assertSee('Lupa kata sandi?');
+    }
 }

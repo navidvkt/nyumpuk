@@ -3,12 +3,16 @@
         <h2 class="auth-title">Masuk</h2>
         <p class="muted">Selamat datang kembali! Masuk untuk melanjutkan.</p>
 
+        @if (session('success'))
+            <div class="alert alert-success" role="alert">{{ session('success') }}</div>
+        @endif
+
         @if (session('error'))
-            <div class="alert alert-danger">{{ session('error') }}</div>
+            <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
         @endif
 
         @if ($errors->any())
-            <div class="alert alert-danger">{{ $errors->first() }}</div>
+            <div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>
         @endif
 
         <form method="POST" action="{{ route('login.store') }}" class="auth-form">
@@ -22,13 +26,23 @@
 
             <div class="field">
                 <label class="label" for="password">Kata sandi</label>
-                <input id="password" class="input" type="password" name="password"
-                       required autocomplete="current-password">
+                <div class="input-wrap">
+                    <input id="password" class="input" type="password" name="password"
+                           required autocomplete="current-password">
+                    <button type="button" class="pw-toggle" data-password-toggle="#password"
+                            aria-label="Tampilkan kata sandi" aria-pressed="false">
+                        <x-app-icon name="eye" class="icon-on" />
+                        <x-app-icon name="eye-off" class="icon-off" />
+                    </button>
+                </div>
             </div>
 
-            <label class="check">
-                <input type="checkbox" name="remember" value="1"> Ingat saya
-            </label>
+            <div class="auth-row">
+                <label class="check">
+                    <input type="checkbox" name="remember" value="1"> Ingat saya
+                </label>
+                <a class="auth-link" href="{{ route('password.request') }}">Lupa kata sandi?</a>
+            </div>
 
             <button type="submit" class="btn btn-primary btn-block">Masuk</button>
         </form>

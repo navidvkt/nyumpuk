@@ -1,4 +1,4 @@
-<div wire:poll.5s>
+<div wire:poll.10s>
     {{-- Kartu sapaan (hero) berisi streak belajar. --}}
     <section class="hero">
         <div class="hero-main">

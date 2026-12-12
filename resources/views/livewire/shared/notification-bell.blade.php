@@ -1,5 +1,5 @@
-<div class="notif" wire:poll.5s>
-    {{-- wire:poll.5s = komponen ini menyegarkan diri tiap 5 detik (realtime). --}}
+<div class="notif" wire:poll.10s>
+    {{-- wire:poll.10s = komponen ini menyegarkan diri tiap 10 detik (realtime). --}}
     <button type="button" class="icon-btn" wire:click="toggle" aria-label="Notifikasi" aria-expanded="{{ $open ? 'true' : 'false' }}">
         <x-app-icon name="bell" />
         @if ($unreadCount > 0)

@@ -50,15 +50,15 @@
             <form wire:submit="saveLog">
                 <div class="modal-body">
                     <div class="field">
-                        <label class="label">Materi / topik</label>
-                        <input class="input" type="text" wire:model="topic" placeholder="mis. JOIN dan Agregasi SQL" autofocus>
+                        <label class="label" for="log-topic">Materi / topik</label>
+                        <input id="log-topic" class="input" type="text" wire:model="topic" placeholder="mis. JOIN dan Agregasi SQL" autofocus>
                         @error('topic') <span class="error-text">{{ $message }}</span> @enderror
                     </div>
 
                     <div class="field-row">
                         <div class="field">
-                            <label class="label">Mata kuliah</label>
-                            <select class="select" wire:model="courseId">
+                            <label class="label" for="log-course">Mata kuliah</label>
+                            <select id="log-course" class="select" wire:model="courseId">
                                 <option value="">Umum</option>
                                 @foreach ($courses as $course)
                                     <option value="{{ $course->id }}">{{ $course->name }}</option>
@@ -67,22 +67,22 @@
                         </div>
 
                         <div class="field">
-                            <label class="label">Tanggal</label>
-                            <input class="input" type="date" wire:model="studiedAt">
+                            <label class="label" for="log-date">Tanggal</label>
+                            <input id="log-date" class="input" type="date" wire:model="studiedAt">
                             @error('studiedAt') <span class="error-text">{{ $message }}</span> @enderror
                         </div>
                     </div>
 
                     <div class="field-row">
                         <div class="field">
-                            <label class="label">Durasi (menit)</label>
-                            <input class="input" type="number" min="5" max="600" wire:model="minutes">
+                            <label class="label" for="log-minutes">Durasi (menit)</label>
+                            <input id="log-minutes" class="input" type="number" min="5" max="600" wire:model="minutes">
                             @error('minutes') <span class="error-text">{{ $message }}</span> @enderror
                         </div>
 
                         <div class="field">
-                            <label class="label">Tingkat kesulitan</label>
-                            <select class="select" wire:model="difficulty">
+                            <label class="label" for="log-difficulty">Tingkat kesulitan</label>
+                            <select id="log-difficulty" class="select" wire:model="difficulty">
                                 <option value="mudah">Mudah</option>
                                 <option value="sedang">Sedang</option>
                                 <option value="sulit">Sulit</option>
@@ -91,8 +91,8 @@
                     </div>
 
                     <div class="field">
-                        <label class="label">Catatan (opsional)</label>
-                        <textarea class="textarea" rows="3" wire:model="notes" placeholder="Kendala atau hal yang dipahami."></textarea>
+                        <label class="label" for="log-notes">Catatan (opsional)</label>
+                        <textarea id="log-notes" class="textarea" rows="3" wire:model="notes" placeholder="Kendala atau hal yang dipahami."></textarea>
                     </div>
                 </div>
 

@@ -96,14 +96,14 @@
             <form wire:submit="sendMessage">
                 <div class="modal-body">
                     <div class="field">
-                        <label class="label">Subjek</label>
-                        <input class="input" type="text" wire:model="subject" autofocus>
+                        <label class="label" for="msg-subject">Subjek</label>
+                        <input id="msg-subject" class="input" type="text" wire:model="subject" autofocus>
                         @error('subject') <span class="error-text">{{ $message }}</span> @enderror
                     </div>
 
                     <div class="field">
-                        <label class="label">Isi pesan</label>
-                        <textarea class="textarea" rows="5" wire:model="body"
+                        <label class="label" for="msg-body">Isi pesan</label>
+                        <textarea id="msg-body" class="textarea" rows="5" wire:model="body"
                                   placeholder="Sampaikan arahan atau tanyakan kendala mahasiswa…"></textarea>
                         @error('body') <span class="error-text">{{ $message }}</span> @enderror
                     </div>
@@ -112,7 +112,9 @@
                 <div class="modal-foot">
                     <span class="spacer"></span>
                     <button type="button" class="btn btn-ghost" wire:click="closeModal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Kirim</button>
+                    <button type="submit" class="btn btn-primary" wire:loading.attr="disabled">
+                        <span wire:loading.remove>Kirim</span><span wire:loading>Mengirim…</span>
+                    </button>
                 </div>
             </form>
         </x-modal>

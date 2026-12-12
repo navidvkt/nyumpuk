@@ -112,9 +112,13 @@ class UserManager extends Component
     /** Simpan dosen wali (mengganti yang lama). */
     public function saveMentor(): void
     {
+        // Pastikan yang dipilih benar-benar akun berperan dosen (bukan admin/mahasiswa).
         $validated = $this->validate([
-            'mentorMahasiswaId' => ['required', 'exists:users,id'],
-            'mentorDosenId' => ['required', 'exists:users,id'],
+            'mentorMahasiswaId' => ['required', Rule::exists('users', 'id')->where('role', User::ROLE_MAHASISWA)],
+            'mentorDosenId' => ['required', Rule::exists('users', 'id')->where('role', User::ROLE_DOSEN)],
+        ], [
+            'mentorDosenId.required' => 'Pilih dosen wali terlebih dahulu.',
+            'mentorDosenId.exists' => 'Akun yang dipilih bukan dosen.',
         ]);
 
         $student = User::where('role', User::ROLE_MAHASISWA)->findOrFail($validated['mentorMahasiswaId']);

@@ -144,15 +144,15 @@
             <form wire:submit="saveTask">
                 <div class="modal-body">
                     <div class="field">
-                        <label class="label">Judul tugas</label>
-                        <input class="input" type="text" wire:model="title" placeholder="mis. Laporan Praktikum Basis Data" autofocus>
+                        <label class="label" for="kb-title">Judul tugas</label>
+                        <input id="kb-title" class="input" type="text" wire:model="title" placeholder="mis. Laporan Praktikum Basis Data" autofocus>
                         @error('title') <span class="error-text">{{ $message }}</span> @enderror
                     </div>
 
                     <div class="field-row">
                         <div class="field">
-                            <label class="label">Mata kuliah</label>
-                            <select class="select" wire:model="courseId">
+                            <label class="label" for="kb-course">Mata kuliah</label>
+                            <select id="kb-course" class="select" wire:model="courseId">
                                 <option value="">Umum</option>
                                 @foreach ($courses as $course)
                                     <option value="{{ $course->id }}">{{ $course->name }}</option>
@@ -161,8 +161,8 @@
                         </div>
 
                         <div class="field">
-                            <label class="label">Tingkat kesulitan</label>
-                            <select class="select" wire:model="difficulty">
+                            <label class="label" for="kb-difficulty">Tingkat kesulitan</label>
+                            <select id="kb-difficulty" class="select" wire:model="difficulty">
                                 <option value="mudah">Mudah</option>
                                 <option value="sedang">Sedang</option>
                                 <option value="sulit">Sulit</option>
@@ -172,14 +172,14 @@
 
                     <div class="field-row">
                         <div class="field">
-                            <label class="label">Tenggat</label>
-                            <input class="input" type="date" wire:model="dueDate">
+                            <label class="label" for="kb-due">Tenggat</label>
+                            <input id="kb-due" class="input" type="date" wire:model="dueDate">
                             @error('dueDate') <span class="error-text">{{ $message }}</span> @enderror
                         </div>
 
                         <div class="field">
-                            <label class="label">Kolom</label>
-                            <select class="select" wire:model="status">
+                            <label class="label" for="kb-status">Kolom</label>
+                            <select id="kb-status" class="select" wire:model="status">
                                 <option value="todo">Belum</option>
                                 <option value="in_progress">Dikerjakan</option>
                                 <option value="done">Selesai</option>
@@ -188,8 +188,8 @@
                     </div>
 
                     <div class="field">
-                        <label class="label">Catatan (opsional)</label>
-                        <textarea class="textarea" rows="3" wire:model="description" placeholder="Detail tugas, link referensi, dll."></textarea>
+                        <label class="label" for="kb-desc">Catatan (opsional)</label>
+                        <textarea id="kb-desc" class="textarea" rows="3" wire:model="description" placeholder="Detail tugas, link referensi, dll."></textarea>
                     </div>
                 </div>
 

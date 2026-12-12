@@ -1,4 +1,4 @@
-<div wire:poll.5s>
+<div wire:poll.10s>
     {{-- Daftar pesan dari dosen. Karena memakai wire:poll, pesan baru muncul otomatis. --}}
     <div class="page-head">
         <div>
